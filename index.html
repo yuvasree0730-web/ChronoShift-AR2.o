@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>ChronoShift AR | Tamil Nadu Through Time</title>
+<style>
+:root{--glass:rgba(6,15,29,.82);--line:rgba(255,255,255,.18);--cyan:#4de4dc}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#081421;color:#fff;font-family:Inter,Arial,sans-serif}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:0}
+#view{position:fixed;inset:0;width:100%;height:100%;z-index:1;display:block;touch-action:none;cursor:grab}#view:active{cursor:grabbing}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,.58),transparent 25%,transparent 70%,rgba(0,0,0,.5))}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);border-radius:15px;box-shadow:0 12px 40px #0005}
+#top{position:fixed;z-index:5;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.brand{padding:11px 14px}.brand b{font-size:16px;letter-spacing:1.7px}.brand small{display:block;color:#c0d1e3;margin-top:4px}
+.actions{padding:7px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+button{border:0;border-radius:10px;padding:10px 13px;background:#13aaa5;color:white;font-weight:700;cursor:pointer;font-size:13px}
+button.alt{background:#263c55}button.gold{background:#9a672c}button.purple{background:#6b55b8}
+button:active{transform:scale(.97)}
+#bottom{position:fixed;z-index:5;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}
+#bottom>*{pointer-events:auto}.tip{padding:9px 12px;font-size:12px;color:#e0eaf5}
+#worldName{font-weight:800;letter-spacing:1px;color:#a6f3ec}
+#details{position:fixed;z-index:9;display:none;left:50%;bottom:70px;transform:translateX(-50%);width:min(92vw,520px);max-height:55vh;overflow:auto;padding:17px}
+#details h2{margin:0 0 6px;font-size:20px}#details .sub{color:#9de9e2;font-size:12px;font-weight:bold;letter-spacing:1px}
+#details p{color:#dce7f3;line-height:1.5;font-size:14px;margin:8px 0}
+#details ul{padding-left:19px;color:#eaf2fa;font-size:13px;line-height:1.6}
+#mobilePad{position:fixed;z-index:6;left:14px;bottom:70px;display:none;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,44px);gap:4px}
+#mobilePad button{padding:0;background:#0b1b2dcc;border:1px solid #ffffff44;font-size:19px}
+#mobilePad .up{grid-column:2;grid-row:1}#mobilePad .left{grid-column:1;grid-row:2}#mobilePad .down{grid-column:2;grid-row:2}#mobilePad .right{grid-column:3;grid-row:2}
+#status{font-size:11px;color:#b8cadc;margin-top:5px}
+#welcome{position:fixed;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:linear-gradient(120deg,#07111eeF,#132a38dd)}
+.welcomeCard{width:min(760px,96vw);padding:clamp(18px,4vw,34px);text-align:center}
+.welcomeCard h1{font-size:clamp(26px,5vw,48px);margin:4px 0;color:#fff;letter-spacing:1px}
+.welcomeCard p{color:#d0dfeb;line-height:1.55}.gateChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.gateChoice{border:1px solid #ffffff35;border-radius:13px;padding:15px 8px;background:#ffffff0d;cursor:pointer}
+.gateChoice strong{display:block;font-size:18px;margin-bottom:7px}.gateChoice span{font-size:12px;color:#c5d6e5}
+#welcome .note{font-size:11px;color:#9db2c6;margin-top:18px}
+@media(max-width:650px){#top{left:8px;right:8px;top:8px}.brand{padding:8px 10px}.brand b{font-size:13px}.brand small{font-size:10px}.actions{max-width:62%;padding:4px}button{font-size:11px;padding:8px 9px}.gateChoices{grid-template-columns:1fr}.gateChoice{padding:11px}.gateChoice strong{font-size:16px}.welcomeCard{max-height:94vh;overflow:auto}#mobilePad{display:grid}#bottom{left:8px;right:8px;bottom:8px}.tip{font-size:10px;padding:7px}}
+</style></head><body>
+<video id="cam" autoplay playsinline muted></video><canvas id="view"></canvas><div id="vignette"></div>
+<div id="top">
+ <div class="brand glass"><b>CHRONOSHIFT AR</b><small>Tamil Nadu · Past / Present / Future</small><div id="status">Loading 3D world…</div></div>
+ <div class="actions glass">
+  <button id="cameraBtn">Camera AR</button><button class="alt" id="normalBtn">3D Mode</button><button class="alt" id="homeBtn">Time Gates</button>
+ </div>
+</div>
+<div id="mobilePad">
+ <button class="up" data-move="forward">↑</button><button class="left" data-move="left">←</button>
+ <button class="down" data-move="back">↓</button><button class="right" data-move="right">→</button>
+</div>
+<div id="bottom"><div class="tip glass"><span id="worldName">TIME GATE HUB</span><br>WASD / Arrows move · Hold + drag to orbit 360° · E interact</div><div class="tip glass">Hold and drag: look around the world</div></div>
+<div id="details" class="glass"><div class="sub" id="dCategory">ENGINEERING EXPLORER</div><h2 id="dTitle"></h2><p id="dDesc"></p><b>Engineering concepts</b><ul id="dList"></ul><button class="alt" id="closeDetails">Close</button></div>
+<div id="welcome"><div class="welcomeCard glass">
+ <div style="color:#7eece5;font-weight:bold;letter-spacing:3px">AN INTERACTIVE TIME JOURNEY</div>
+ <h1>CHRONOSHIFT AR</h1><p>Travel through Tamil Nadu's engineering heritage, modern infrastructure and a sustainable future.</p>
+ <div class="gateChoices">
+  <div class="gateChoice" data-world="past"><strong style="color:#ffc47b">◈ PAST</strong><span>Chola · Pallava · Kallanai</span></div>
+  <div class="gateChoice" data-world="present"><strong style="color:#73f0eb">◈ PRESENT</strong><span>Chennai · Metro · Bridges</span></div>
+  <div class="gateChoice" data-world="future"><strong style="color:#c2a5ff">◈ FUTURE</strong><span>Robotics · Green City · Smart Buildings</span></div>
+ </div>
+ <p class="note">Select a time period to enter. Camera mode shows your live surroundings behind the 3D scene. Camera access requires permission and HTTPS or localhost.</p>
+ <button id="enterHub" class="alt">Explore the Time Gate Hub</button>
+ </div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=s=>document.querySelector(s), status=$('#status'), canvas=$('#view'), video=$('#cam');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b5c8);scene.fog=new THREE.Fog(0x91b5c8,24,75);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,420);
+scene.add(new THREE.HemisphereLight(0xd8edff,0x655440,2.25));
+const sun=new THREE.DirectionalLight(0xfff0d5,2.5);sun.position.set(-18,34,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-65;sun.shadow.camera.right=65;sun.shadow.camera.top=65;sun.shadow.camera.bottom=-65;sun.shadow.bias=-.00018;scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8ccfff,.7);fill.position.set(10,8,-10);scene.add(fill);
+const mat=(color,rough=.75,metal=0,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity:.35});
+const mats={stone:mat(0x958779),darkStone:mat(0x554d45),sand:mat(0xc8ad7d),grass:mat(0x597d4c),road:mat(0x303b45),concrete:mat(0x9da8ae),glass:mat(0x367e91,.22,.45),gold:mat(0xd39a43,.3,.55),white:mat(0xe1e7e8),green:mat(0x36895b),blue:mat(0x2d6f9a),purple:mat(0x7652ba,.3,.35,0x26104c),brick:mat(0x9a7257),roof:mat(0x665044),asphalt:mat(0x252c32),window:mat(0x477184,.24,.28)};
+let activeWorld='hub',objects=[],colliders=[],cameraStream=null,animatedRobots=[],flyingVehicle=null,metroTrain=null,riverSurface=null,skyDome=null;
+let lookYaw=0,lookPitch=.12,lookDragging=false,lastPointerX=0,lastPointerY=0,pointerStartX=0,pointerStartY=0,dragDistance=0;
+const player=new THREE.Group();scene.add(player);
+// Detailed human avatar: anatomically proportioned head, face, torso, articulated limbs and shoes.
+// Only the player character is replaced; the environments and controls remain unchanged.
+const skin=mat(0xb87957,.82), skinLight=mat(0xc98c69,.8), hair=mat(0x211a18,.95),
+      shirt=mat(0x244a72,.78), shirtDark=mat(0x173653,.82), pants=mat(0x202a39,.9),
+      shoe=mat(0x17191e,.92), sole=mat(0xaaa7a0,.85), eyeWhite=mat(0xf2eee7,.45),
+      iris=mat(0x30251e,.45), mouthMat=mat(0x633b35,.8);
+function ellipsoid(parent,x,y,z,sx,sy,sz,material,seg=24){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,18),material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function limb(parent,a,b,rA,rB,material){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(B,A);const m=new THREE.Mesh(new THREE.CylinderGeometry(rB,rA,d.length(),16,1),material);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;}
+function makeJoint(parent,x,y,z,r,material=skin){return ellipsoid(parent,x,y,z,r,r,r,material,18);}
+// pelvis and fitted trousers
+ellipsoid(player,0,.91,0,.30,.23,.22,pants);
+ellipsoid(player,0,1.28,0,.34,.43,.22,shirt);
+ellipsoid(player,0,1.52,-.005,.39,.20,.23,shirt);
+// collar and neck
+ellipsoid(player,0,1.69,-.005,.13,.17,.13,skin);
+ellipsoid(player,0,1.96,0,.235,.30,.205,skin,32);
+// ears
+ellipsoid(player,-.238,1.96,0,.055,.09,.055,skinLight,16);ellipsoid(player,.238,1.96,0,.055,.09,.055,skinLight,16);
+// hair cap, swept fringe and rear hair mass
+ellipsoid(player,0,2.155,.018,.244,.145,.215,hair,28);
+ellipsoid(player,0,2.075,-.145,.22,.085,.105,hair,24);
+ellipsoid(player,-.12,2.12,-.015,.10,.11,.19,hair,20);ellipsoid(player,.12,2.12,-.015,.10,.11,.19,hair,20);
+// eyes, brows, nose and mouth face toward -Z
+for(const x of [-.085,.085]){
+ ellipsoid(player,x,1.995,-.184,.033,.026,.018,eyeWhite,16);
+ ellipsoid(player,x,1.994,-.202,.014,.019,.009,iris,14);
+ ellipsoid(player,x,2.045,-.183,.045,.012,.018,hair,16);
+}
+ellipsoid(player,0,1.94,-.214,.026,.055,.032,skinLight,16);
+ellipsoid(player,0,1.875,-.208,.052,.012,.012,mouthMat,16);
+// arms built as shoulder / upper-arm / forearm / hand pivots for walk animation
+const armPivots=[];
+for(const side of [-1,1]){
+ const pivot=new THREE.Group();pivot.position.set(side*.405,1.56,0);player.add(pivot);armPivots.push(pivot);
+ ellipsoid(pivot,side*.015,-.08,0,.145,.18,.15,shirt,20);
+ limb(pivot,[side*.02,-.12,0],[side*.055,-.43,-.005],.105,.082,shirt);
+ makeJoint(pivot,side*.055,-.44,-.005,.085,skin);
+ limb(pivot,[side*.055,-.45,-.005],[side*.07,-.76,-.025],.078,.058,skin);
+ ellipsoid(pivot,side*.07,-.81,-.035,.075,.105,.055,skin,18);
+ // subtle fingers
+ for(let f=0;f<4;f++)limb(pivot,[side*(.035+f*.023),-.86,-.045],[side*(.03+f*.025),-.925,-.05],.012,.009,skinLight);
+}
+// legs with separate thigh and lower-leg pivots, knees, ankles and shaped shoes
+const legPivots=[];
+for(const side of [-1,1]){
+ const hip=new THREE.Group();hip.position.set(side*.17,.84,0);player.add(hip);legPivots.push(hip);
+ limb(hip,[0,-.04,0],[0,-.43,0],.155,.115,pants);
+ makeJoint(hip,0,-.44,0,.115,pants);
+ limb(hip,[0,-.47,0],[0,-.79,.015],.105,.073,pants);
+ makeJoint(hip,0,-.79,.015,.075,skin);
+ ellipsoid(hip,0,-.86,-.085,.105,.075,.19,shoe,20);
+ ellipsoid(hip,0,-.915,-.075,.11,.025,.19,sole,20);
+}
+player.userData.armPivots=armPivots;player.userData.legPivots=legPivots;player.userData.walkTime=0;player.userData.isMoving=false;
+function box(parent,x,y,z,w,h,d,material){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y+h/2,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cyl(parent,x,y,z,r1,r2,h,material,n=12){let m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,n),material);m.position.set(x,y+h/2,z);m.castShadow=true;parent.add(m);return m}
+function sphere(parent,x,y,z,r,material){let m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function label(text,x,y,z,color='#fff'){let c=document.createElement('canvas');c.width=512;c.height=128;let q=c.getContext('2d');q.fillStyle='rgba(4,12,22,.78)';q.fillRect(0,0,512,128);q.fillStyle=color;q.font='bold 54px Arial';q.textAlign='center';q.fillText(text,256,83);let t=new THREE.CanvasTexture(c);let m=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.82),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));m.position.set(x,y,z);scene.add(m);return m}
+function clearWorld(){for(const o of objects)scene.remove(o);objects=[];colliders=[];animatedRobots=[];flyingVehicle=null;metroTrain=null;riverSurface=null;skyDome=null;while(scene.children.length>3){let o=scene.children[3];scene.remove(o);}scene.add(player);}
+function addObj(group,title,desc,items,category='ENGINEERING EXPLORER'){group.userData={...group.userData,title,desc,items,category};objects.push(group);colliders.push(group);scene.add(group);return group}
+function ground(color){let g=new THREE.Mesh(new THREE.PlaneGeometry(420,420),mat(color));g.rotation.x=-Math.PI/2;g.position.y=-.08;g.receiveShadow=true;scene.add(g);objects.push(g)}
+// A real horizon treatment: gradient sky dome, distant atmospheric haze and an extended ground plane.
+function atmosphere(kind){
+ if(skyDome){scene.remove(skyDome);skyDome=null;}
+ const palettes={past:{top:0x557da0,horizon:0xd8b98a,fog:0xbda77f},present:{top:0x397aa8,horizon:0xc6dce8,fog:0x9bb9c8},future:{top:0x172d56,horizon:0x8298b4,fog:0x52677c},hub:{top:0x397aa0,horizon:0xc5d8df,fog:0x8fa9a0}};
+ const c=palettes[kind]||palettes.hub;
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(390,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{topColor:{value:new THREE.Color(c.top)},horizonColor:{value:new THREE.Color(c.horizon)}},vertexShader:'varying vec3 vPos; void main(){vPos=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'uniform vec3 topColor;uniform vec3 horizonColor;varying vec3 vPos;void main(){float h=max(vPos.y,0.0);float t=smoothstep(-0.05,0.72,h);vec3 col=mix(horizonColor,topColor,t);float haze=1.0-smoothstep(0.0,0.22,abs(vPos.y));col=mix(col,horizonColor,haze*0.18);gl_FragColor=vec4(col,1.0);}'}));
+ skyDome=sky;scene.add(sky);objects.push(sky);scene.fog=new THREE.Fog(c.fog,105,285);
+}
+function distantTown(kind){
+ // Background architecture creates a continuous inhabited skyline without blocking player movement.
+ let seed=kind==='past'?13:kind==='present'?27:41;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ for(let side of [-1,1]) for(let i=0;i<24;i++){
+  const x=side*(19+rnd()*72),z=-28-rnd()*145,w=4+rnd()*5,h=kind==='past'?2.8+rnd()*3.2:kind==='present'?5+rnd()*17:9+rnd()*24,d=4+rnd()*5;
+  const g=new THREE.Group();g.position.set(x,0,z);
+  if(kind==='past'){
+   const wall=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:[0xb49a72,0x9c8060,0xc0a77d][i%3],roughness:.95}));wall.position.y=h/2;wall.castShadow=true;g.add(wall);
+   const roof=new THREE.Mesh(new THREE.ConeGeometry(w*.78,1.5,4),new THREE.MeshStandardMaterial({color:0x76513d,roughness:.92}));roof.position.y=h+.65;roof.rotation.y=Math.PI/4;roof.scale.z=d/w;roof.castShadow=true;g.add(roof);
+   for(let xx of [-.25,.25]){const win=new THREE.Mesh(new THREE.BoxGeometry(.45,.7,.04),new THREE.MeshStandardMaterial({color:0x493b30}));win.position.set(xx*w,h*.55,d/2+.025);g.add(win);}
+  } else if(kind==='present'){
+   const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:[0x9aabb3,0xb6b6ad,0x8b9ba2,0xc3b9a8][i%4],roughness:.88}));shell.position.y=h/2;shell.castShadow=true;g.add(shell);
+   for(let y=1.2;y<h-.5;y+=2.1)for(let xx=-w/2+.8;xx<w/2-.35;xx+=1.35){const win=new THREE.Mesh(new THREE.BoxGeometry(.72,.9,.055),mats.window);win.position.set(xx,y,d/2+.035);g.add(win);}
+   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.2,.22,d+.2),mats.concrete);roof.position.y=h+.11;g.add(roof);
+  } else {
+   const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:[0x526b82,0x667f91,0x435a73][i%3],metalness:.28,roughness:.32}));shell.position.y=h/2;shell.castShadow=true;g.add(shell);
+   for(let y=1.5;y<h;y+=2.6){const band=new THREE.Mesh(new THREE.BoxGeometry(w+.12,.16,d+.12),mats.blue);band.position.y=y;g.add(band);}
+   const crown=new THREE.Mesh(new THREE.BoxGeometry(w*.72,.5,d*.72),mats.white);crown.position.y=h+.25;g.add(crown);
+  }
+  scene.add(g);objects.push(g);
+ }
+ // Distant tree line softens the transition from built land to the horizon.
+ for(let i=0;i<38;i++){const x=(rnd()-.5)*190,z=-24-rnd()*130;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.12,.2,2.2,7),new THREE.MeshStandardMaterial({color:0x5b4938}));trunk.position.set(x,1.1,z);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.25,9,7),new THREE.MeshStandardMaterial({color:kind==='future'?0x3c806e:0x52734c,roughness:1}));crown.position.set(x,2.7,z);scene.add(trunk,crown);objects.push(trunk,crown);}
+}
+function tree(x,z,scale=1){
+ let g=new THREE.Group(),bark=mat(0x59402c),leafA=mat(0x2f6840),leafB=mat(0x477f49),leafC=mat(0x659052);
+ cyl(g,0,0,0,.19*scale,.13*scale,2.05*scale,bark,12);
+ for(const a of [-1,1]){let br=cyl(g,a*.28*scale,1.05*scale,0,.075*scale,.045*scale,.95*scale,bark,9);br.rotation.z=a*.38;}
+ sphere(g,0,2.25*scale,0,.82*scale,leafA);sphere(g,-.48*scale,2.05*scale,.08*scale,.57*scale,leafB);sphere(g,.48*scale,2.08*scale,-.05*scale,.59*scale,leafB);sphere(g,0,2.65*scale,.12*scale,.55*scale,leafC);
+ g.position.set(x,0,z);scene.add(g);objects.push(g);colliders.push(g);return g;
+}
+function road(){box(scene,0,-.01,0,8,.08,100,mats.road);for(let z=-48;z<50;z+=5)box(scene,0,.04,z,.12,.015,2.2,mats.gold)}
+function makeGate(x,color,name){let g=new THREE.Group();g.position.set(x,0,-5);let tor=new THREE.Mesh(new THREE.TorusGeometry(1.45,.14,16,72),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.1,metalness:.3,roughness:.2}));tor.position.y=2.05;g.add(tor);let inner=new THREE.Mesh(new THREE.CircleGeometry(1.3,48),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.19,side:THREE.DoubleSide}));inner.position.y=2.05;g.add(inner);box(g,-1.55,0,0,.2,2.1,.25,mats.concrete);box(g,1.35,0,0,.2,2.1,.25,mats.concrete);box(g,-1.75,0,0,3.7,.2,.65,mats.darkStone);label(name,x,4.15,-5.02,'#ffffff');addObj(g,name+' GATE','Enter this time period to explore its architecture and engineering.', ['Choose this gate to enter the world.'],'TIME PORTAL');g.userData.world=name.toLowerCase();return g}
+function hub(){clearWorld();activeWorld='hub';atmosphere('hub');ground(0x627e62);distantTown('present');for(let x=-3;x<=3;x+=3)for(let z=-7;z<=7;z+=3)tree(x*2,z*2,.8);makeGate(-5,0xe9a34d,'PAST');makeGate(0,0x35c9d0,'PRESENT');makeGate(5,0x9b79ff,'FUTURE');player.position.set(0,0,5);$('#worldName').textContent='TIME GATE HUB';status.textContent='Choose a glowing gate or select a time period.'}
+function temple(x,z,name,style='chola'){
+ let g=new THREE.Group();g.position.set(x,0,z);let stone=style==='pallava'?mat(0xb7a17a):mat(0x8c8170),edge=mat(0x6c6256),shadow=mat(0x51483f),gold=mat(0xb78a45,.42,.22);
+ // broad granite plinth and approach steps
+ box(g,0,0,0,7.8,.65,7.2,edge);box(g,0,.64,0,7.3,.22,6.8,stone);box(g,0,.84,-.15,6.2,.22,5.5,stone);
+ for(let k=0;k<4;k++)box(g,0,.12+k*.19,3.7-k*.62,3.4,.18,.65,stone);
+ // pillared mandapa in front
+ box(g,0,1.08,2.15,5.8,.28,2.7,stone);
+ for(let xx of [-2.25,-.75,.75,2.25])for(let zz of [1.25,3.0]){cyl(g,xx,1.22,zz,.16,.19,1.65,edge,12);cyl(g,xx,2.82,zz,.28,.18,.18,stone,12);cyl(g,xx,1.35,zz,.25,.16,.18,stone,12);}
+ box(g,0,2.98,2.1,6.2,.32,3.0,stone);box(g,0,3.18,2.1,6.45,.12,3.2,edge);
+ // sanctum and ornate doorway
+ box(g,0,1.05,-.65,3.8,2.55,3.5,stone);box(g,0,2.55,1.14,1.5,1.55,.12,shadow);box(g,0,2.62,1.23,.9,1.35,.08,gold);
+ for(let xx of [-1.0,1.0]){cyl(g,xx,1.1,1.2,.12,.15,1.65,gold,12);cyl(g,xx,2.72,1.2,.23,.14,.16,stone,12);}
+ // stacked receding vimana tiers with cornices and miniature shrine details
+ let levels=style==='pallava'?5:7,baseW=3.9;
+ for(let i=0;i<levels;i++){
+  let y=3.55+i*.48,w=baseW-i*.43,d=3.5-i*.38;
+  box(g,0,y,-.65,w,.38,d,stone);box(g,0,y+.32,-.65,w+.12,.09,d+.12,edge);
+  for(let side of [-1,1]){box(g,side*(w/2-.16),y+.08,-.65,.16,.48,d*.82,edge);}
+  // small shrine niches on each tier
+  for(let xx of [-.72,.72]){box(g,xx,y+.08,-.65,.34,.3,.18,shadow);sphere(g,xx,y+.38,-.65,.13,gold);}
+ }
+ let topY=3.55+levels*.48;box(g,0,topY,-.65,1.25,.35,1.15,stone);cyl(g,0,topY+.35,-.65,.28,.42,.75,gold,12);sphere(g,0,topY+1.12,-.65,.22,gold);
+ // corner balustrade and stone lamps
+ for(let xx of [-3.35,3.35])for(let zz of [-2.8,3.0]){box(g,xx,.95,zz,.22,.7,.22,edge);sphere(g,xx,1.72,zz,.16,gold);}
+ return addObj(g,name,'A detailed educational 3D interpretation of Dravidian Tamil temple architecture, with a granite plinth, pillared mandapa, sanctum, tiered vimana and carved architectural details. It is an illustrative model, not a measured reconstruction of the real monument.',
+ ['Granite plinths distribute structural loads into the ground.','Pillared mandapas use columns and beams to support roof systems.','The tiered vimana demonstrates how temple massing steps inward toward the crown.','Stone joints, drainage and weathering are important in heritage conservation.','Temple layouts combine structural, spatial and cultural planning.'],'HISTORICAL DRAVIDIAN ARCHITECTURE');
+}
+function river(){
+ let waterMat=new THREE.MeshStandardMaterial({color:0x1686b8,transparent:true,opacity:.88,roughness:.16,metalness:.12});
+ let water=new THREE.Mesh(new THREE.PlaneGeometry(6.3,40,1,24),waterMat);water.rotation.x=-Math.PI/2;water.position.set(0,.055,-8);water.receiveShadow=true;scene.add(water);objects.push(water);riverSurface=water;
+ let bankMat=mat(0x78864f),sandMat=mat(0xb4a078);
+ for(const side of [-1,1]){let bank=box(scene,side*3.35,-.01,-8,.72,.28,40,bankMat);objects.push(bank);let shore=box(scene,side*2.95,.015,-8,.18,.06,39,sandMat);objects.push(shore);}
+ // reeds and rounded river stones along the banks
+ for(let z=-25;z<10;z+=4)for(const side of [-1,1]){let reed=cyl(scene,side*(3.0+Math.sin(z)*.12),.1,z,.025,.018,.75,mat(0x667b3e),6);reed.rotation.z=side*.12;objects.push(reed);}
+}
+function dam(x,z){let g=new THREE.Group();g.position.set(x,0,z);for(let i=0;i<11;i++){box(g,-5+i,0,0,.92,1.35,.8,mats.stone);box(g,-5+i,.95,0,.92,.18,.92,mats.sand);}for(let i=0;i<7;i++)box(g,-3+i,1.05,-.05,.55,.12,.85,mats.concrete);return addObj(g,'KALLANAI DAM','A learning model inspired by the ancient Grand Anicut across the Kaveri. The river runs on both sides of the low masonry diversion dam.',
+['Masonry and large stone blocks form the historic structure.','The low diversion weir guides river water toward irrigation channels.','Hydraulic design considers river flow, scour and seasonal water levels.','Maintenance and river training are important to long-term performance.'],'WATER RESOURCE ENGINEERING')}
+function palace(x,z){let g=new THREE.Group();g.position.set(x,0,z);box(g,0,0,0,6,.5,4,mats.sand);box(g,0,.5,0,5,.2,3.4,mats.white);for(let x1 of [-2,0,2]){cyl(g,x1,.7,1.2,.18,.22,2.5,mats.gold,12);cyl(g,x1,3.2,1.2,.5,.18,.55,mats.gold,12);}box(g,0,3.8,-.5,5,.3,2,mats.sand);return addObj(g,'HISTORICAL PALACE MODEL','An illustrative palace courtyard showing how halls, columns and roof systems can be studied as architectural structures.',
+['Column spacing affects how roof loads are carried.','Stone, timber, brick and lime-based materials were used in different historical buildings.','Courtyards help with daylight, ventilation and circulation.','Actual construction materials vary by palace, region and period.'],'HERITAGE ARCHITECTURE')}
+function past(){clearWorld();activeWorld='past';atmosphere('past');ground(0x9b865f);distantTown('past');for(let i=-5;i<6;i++)tree(i*5,-22-(i%2)*4,1.1);temple(-10,-8,'BRIHADEESWARAR TEMPLE');river();dam(0,-8);palace(10,-8);temple(-10,7,'KAILASANATHAR TEMPLE','pallava');label('ANCIENT TAMIL NADU',0,7,-27,'#fff1d0');player.position.set(0,0,12);$('#worldName').textContent='PAST · ANCIENT TAMIL NADU';status.textContent='Temple, river, Kallanai dam and palace are arranged as separate places. Buildings block movement.'}
+function building(x,z,name,height=7){
+ let g=new THREE.Group();g.position.set(x,0,z);let concrete=mat(0x9ca8ae),frame=mat(0x647784),glass=mat(0x1b526a,.18,.35),warm=mat(0xd8c6a4);
+ box(g,0,0,0,4.8,height,4.2,concrete);box(g,0,height,0,5.05,.28,4.45,warm);box(g,0,.15,0,5.3,.3,4.8,frame);
+ for(let y=1.05;y<height-.2;y+=1.35){box(g,0,y,2.13,4.45,.12,.1,frame);for(let xx of [-1.55,0,1.55]){box(g,xx,y+.16,2.16,1.15,.82,.06,glass);box(g,xx,y+.16,-2.16,1.15,.82,.06,glass);box(g,2.43,y+.16,0,.06,.82,1.05,glass);box(g,-2.43,y+.16,0,.06,.82,1.05,glass);}}
+ // projecting balcony slabs and rooftop service core
+ for(let y=2.3;y<height-1;y+=2.7)box(g,0,y,2.48,4.9,.12,.72,warm);
+ box(g,0,height+.15,-.6,1.5,.55,1.5,frame);for(let xx of [-1.6,1.6])box(g,xx,height+.05,0,.18,.2,3.8,frame);
+ return addObj(g,name,'A more detailed urban building model with a reinforced-concrete frame, glazed openings, facade bands, balconies and rooftop service core. It is a learning visualization, not a survey of a specific building.',
+ ['Columns, beams and slabs form a common reinforced-concrete frame.','Facade glazing and shading affect daylight and heat gain.','Balconies and cantilevers transfer loads back into the structural frame.','Foundations transfer building loads to soil or rock.'],'MODERN BUILDING ENGINEERING');
+}
+function metro(x,z){let g=new THREE.Group();g.position.set(x,0,z);
+// Side-of-road elevated station with platform, roof, stairs and a train on the viaduct.
+box(g,0,3.15,0,9,.35,2.8,mats.blue);for(let xx of [-3.8,0,3.8])box(g,xx,1.55,0,.32,3.1,.32,mats.concrete);
+box(g,0,4.15,0,9.4,.18,3.2,mats.white);for(let xx of [-3.4,3.4]){box(g,xx,3.65,0,.08,.75,2.7,mats.glass);}
+for(let zst of [-.9,.9]){let stair=box(g,-5,1.4,zst,.9,2.8,.9,mats.concrete);stair.rotation.z=.22;}
+let train=new THREE.Group();train.position.set(0,3.75,-1.55);box(train,0,0,0,4.8,1.05,1.15,mats.blue);for(let xx of [-1.7,-.55,.65,1.75])box(train,xx,.18,-.59,.75,.42,.035,mats.glass);box(train,0,-.55,0,4.4,.12,1.05,mats.darkStone);g.add(train);metroTrain=train;
+return addObj(g,'CHENNAI METRO STATION','An illustrative elevated metro station placed beside the main road, with a train running along its elevated track.',
+['Elevated viaducts carry train loads to piers and foundations.','Platforms, track beds and guideway geometry support safe operations.','Stations integrate passenger circulation, accessibility and emergency egress.','Actual Chennai Metro designs vary by corridor and station type.'],'TRANSPORT ENGINEERING')}
+function bridge(x,z){let g=new THREE.Group();g.position.set(x,0,z);
+ // elevated concrete flyover: deck slab, longitudinal girders, crash barriers, piers and ramps
+ box(g,0,3.45,0,19,.48,4.2,mat(0x9da8ae));box(g,0,3.72,0,19,.10,3.65,mat(0x343e47));
+ for(let xx of [-8.5,-5,-1.5,2,5.5,8.5])box(g,xx,3.0,0,.32,.42,3.9,mat(0x7f8b91));
+ for(let side of [-1,1]){box(g,0,4.05,side*1.92,19,.42,.18,mat(0xc4cbd0));box(g,0,4.29,side*1.92,19,.08,.2,mat(0x737f86));}
+ for(let xx=-8;xx<=8;xx+=2)box(g,xx,3.79,0,.06,.025,.12,mat(0xe7d6a2));
+ for(let xx of [-7,-2.5,2.5,7]){let pier=new THREE.Group();box(pier,xx,0,0,.58,3.05,.68,mat(0x9aa5aa));box(pier,xx,2.88,0,1.2,.25,1.15,mat(0xb9c2c6));g.add(pier);colliders.push(pier);}
+ for(let side of [-1,1]){let ramp=box(g,side*11.8,1.35,0,5.8,.28,3.8,mat(0x9da8ae));ramp.rotation.z=side===-1?-.22:.22;}
+ g.userData.noCollision=true;return addObj(g,'CHENNAI URBAN FLYOVER','A detailed elevated road flyover model with deck slab, girders, piers, parapets, road surface and approach ramps.',
+ ['Deck loads pass through girders and piers to foundations.','Parapets provide a protective edge along the elevated carriageway.','Approach ramps connect the elevated road to ground-level traffic.','Expansion joints, drainage and inspection access are important.'],'BRIDGE ENGINEERING');
+}
+function present(){clearWorld();activeWorld='present';atmosphere('present');ground(0x66756b);distantTown('present');road();for(let i=-5;i<=5;i++)if(i%2===0)tree(i*5,-22,1);building(8,-13,'CHENNAI RESIDENTIAL BUILDINGS',8);metro(-8,-11);bridge(0,-5);building(8,8,'IT OFFICE BUILDING',6);building(-8,9,'URBAN APARTMENT',8);label('MODERN CHENNAI',0,8,-23,'#ffffff');player.position.set(0,0,12);$('#worldName').textContent='PRESENT · MODERN CHENNAI';status.textContent='Flyover crosses above the road; metro station and train are on the left side, homes on the right.'}
+function futureBuilding(x,z,name){let g=new THREE.Group();g.position.set(x,0,z);box(g,0,0,0,4,11,4,mats.glass);for(let y=1;y<11;y+=1.5){box(g,-2.08,y,0,.12,.8,4,mats.green);box(g,2.08,y,0,.12,.8,4,mats.green);}for(let y=1;y<10;y+=2)sphere(g,0,y,2.2,.35,mats.green);box(g,0,11,0,4.5,.25,4.5,mats.white);let solar=box(g,0,11.5,0,3,.08,2,mats.blue);solar.rotation.x=-.2;return addObj(g,name,'A speculative sustainable high-rise concept. This is a future design idea, not a prediction or a currently built Chennai project.',
+['Solar photovoltaic surfaces can generate renewable electricity.','Vertical planting can contribute to shade and urban biodiversity when maintained properly.','Smart building systems can monitor energy, ventilation and occupancy.','Low-carbon materials and life-cycle design reduce environmental impact.'],'FUTURE GREEN ARCHITECTURE')}
+function robot(x,z){let g=new THREE.Group();g.position.set(x,0,z);box(g,0,1.05,0,.8,.9,.5,mats.white);sphere(g,0,2.0,0,.42,mats.concrete);box(g,0,2.0,.38,.42,.12,.05,mats.blue);
+const legs=[],arms=[];for(let side of [-1,1]){let leg=new THREE.Group();leg.position.set(side*.23,.65,0);box(leg,0,-.28,0,.23,.65,.25,mats.concrete);box(leg,0,-.65,.08,.28,.16,.42,mats.blue);g.add(leg);legs.push(leg);let arm=new THREE.Group();arm.position.set(side*.52,1.35,0);box(arm,0,-.28,0,.18,.62,.18,mats.white);g.add(arm);arms.push(arm);}
+g.userData.robotMotion={legs,arms,phase:Math.random()*6};g.userData.baseZ=z;let item=addObj(g,'WALKING SERVICE ROBOT CONCEPT','A conceptual mobile robot patrolling a future smart city. Its animated legs and arms demonstrate autonomous inspection mobility.',
+['Robots can support inspection in difficult-to-access areas.','Sensors and computer vision help identify obstacles and defects.','Human supervision, safety systems and clear operating limits remain essential.'],'ROBOTICS ENGINEERING');animatedRobots.push(item);return item}
+function flyingCar(x,z){let g=new THREE.Group();g.position.set(x,3.6,z);let shell=new THREE.Mesh(new THREE.SphereGeometry(1,24,14),mats.purple);shell.scale.set(1.5,.35,.8);g.add(shell);for(let xx of [-1.2,1.2])for(let zz of [-.8,.8]){let rotor=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.08,12),mats.gold);rotor.position.set(xx,.25,zz);g.add(rotor);let blade=box(g,xx,.32,zz,.9,.035,.08,mats.white);blade.userData.spin=true;}
+let car=addObj(g,'ELECTRIC AIR MOBILITY CONCEPT','A single fictional flying electric vehicle moves above the future city. It is a concept used to discuss future mobility.',
+['Electric propulsion may reduce local tailpipe emissions.','Flight control, redundancy and collision avoidance are critical safety topics.','Vertiports, air traffic coordination, energy supply and regulation are required.'],'FUTURE TRANSPORT CONCEPT');car.userData.noCollision=true;flyingVehicle=car;return car}
+function future(){clearWorld();activeWorld='future';atmosphere('future');ground(0x345a53);distantTown('future');road();for(let i=-5;i<=5;i++)tree(i*5,-17,1.25);futureBuilding(-9,-10,'VERTICAL GREEN SMART BUILDING');futureBuilding(9,-10,'SOLAR SMART TOWER');robot(-3,-5);robot(3,2);robot(-7,7);flyingCar(0,-5);label('FUTURE TAMIL NADU',0,8,-23,'#d8ccff');player.position.set(0,0,10);$('#worldName').textContent='FUTURE · GREEN SMART TAMIL NADU';status.textContent='Explore future concepts: green buildings, robots and flying mobility.'}
+function enterWorld(w){$('#welcome').style.display='none';lookYaw=0;lookPitch=.12;({past,present,future,hub}[w]||hub)();}
+document.querySelectorAll('.gateChoice').forEach(el=>el.addEventListener('click',()=>enterWorld(el.dataset.world)));
+$('#enterHub').onclick=()=>enterWorld('hub');$('#homeBtn').onclick=()=>{$('#welcome').style.display='flex';hub();};
+function showDetails(o){$('#dCategory').textContent=o.category||'ENGINEERING EXPLORER';$('#dTitle').textContent=o.title||'Explore';$('#dDesc').textContent=o.desc||'';$('#dList').innerHTML='';(o.items||[]).forEach(t=>{let li=document.createElement('li');li.textContent=t;$('#dList').appendChild(li)});$('#details').style.display='block'}
+$('#closeDetails').onclick=()=>$('#details').style.display='none';
+function interact(){let best=null,bd=1e9;for(const o of objects){if(!o.userData.title)continue;let p=new THREE.Vector3();o.getWorldPosition(p);let d=player.position.distanceTo(p);if(d<bd){best=o;bd=d;}}if(best&&bd<8)showDetails(best.userData);else status.textContent='Move closer to a structure or gate, then press E.'}
+function move(dir){let s=.72,nx=player.position.x,nz=player.position.z;let fx=-Math.sin(lookYaw),fz=-Math.cos(lookYaw),rx=Math.cos(lookYaw),rz=-Math.sin(lookYaw);
+ if(dir==='forward'){nx+=fx*s;nz+=fz*s;}if(dir==='back'){nx-=fx*s;nz-=fz*s;}if(dir==='left'){nx-=rx*s;nz-=rz*s;}if(dir==='right'){nx+=rx*s;nz+=rz*s;}
+ nx=THREE.MathUtils.clamp(nx,-30,30);nz=THREE.MathUtils.clamp(nz,-42,28);const radius=.52;let blocked=false;
+ for(const o of colliders){if(o.userData?.noCollision)continue;const b=new THREE.Box3().setFromObject(o);if(nx+radius>b.min.x&&nx-radius<b.max.x&&nz+radius>b.min.z&&nz-radius<b.max.z){blocked=true;break;}}
+ if(!blocked){player.position.x=nx;player.position.z=nz;player.rotation.y=lookYaw;player.userData.isMoving=true;player.userData.walkTime+=.55;}else status.textContent='Building boundary: move around the structure, not through it.';
+}
+addEventListener('keydown',e=>{if(['ArrowUp','w','W'].includes(e.key))move('forward');if(['ArrowDown','s','S'].includes(e.key))move('back');if(['ArrowLeft','a','A'].includes(e.key))move('left');if(['ArrowRight','d','D'].includes(e.key))move('right');if(e.key==='e'||e.key==='E')interact();});
+// Drag the mouse/finger across the scene to rotate the camera around the character.
+// The buildings and scenery remain fixed; only the viewing direction changes.
+canvas.addEventListener('pointerdown',e=>{lookDragging=true;lastPointerX=pointerStartX=e.clientX;lastPointerY=pointerStartY=e.clientY;dragDistance=0;canvas.setPointerCapture?.(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!lookDragging)return;let dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;lastPointerX=e.clientX;lastPointerY=e.clientY;dragDistance+=Math.abs(dx)+Math.abs(dy);lookYaw-=dx*.006;lookPitch=THREE.MathUtils.clamp(lookPitch+dy*.003,-.18,.62);player.rotation.y=lookYaw;});
+const stopLook=()=>{lookDragging=false;};canvas.addEventListener('pointerup',stopLook);canvas.addEventListener('pointercancel',stopLook);canvas.addEventListener('lostpointercapture',stopLook);
+document.querySelectorAll('#mobilePad button').forEach(b=>{b.addEventListener('click',()=>move(b.dataset.move));});
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+canvas.addEventListener('click',e=>{if(dragDistance>8)return;ptr.x=e.clientX/innerWidth*2-1;ptr.y=-(e.clientY/innerHeight)*2+1;ray.setFromCamera(ptr,camera);let hits=ray.intersectObjects(objects,true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.title&&!o.userData.world)o=o.parent;if(o?.userData.world){enterWorld(o.userData.world);return;}if(o?.userData.title)showDetails(o.userData);}});
+$('#cameraBtn').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera requires HTTPS or localhost');cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=cameraStream;video.style.display='block';scene.background=null;scene.fog=null;if(skyDome)skyDome.visible=false;status.textContent='LIVE CAMERA + 3D OVERLAY · allow camera permission';}catch(err){status.textContent='Camera error: '+err.message+' · use HTTPS or localhost and allow permission.';}};
+$('#normalBtn').onclick=()=>{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;video.srcObject=null;video.style.display='none';atmosphere(activeWorld);status.textContent='3D world mode';};
+let last=0;function animate(t){requestAnimationFrame(animate);const gait=player.userData.walkTime||0;const moving=player.userData.isMoving;const swing=moving?Math.sin(gait)*.48:0;player.userData.armPivots?.forEach((p,i)=>{p.rotation.x=(i===0?1:-1)*swing*.72;});player.userData.legPivots?.forEach((p,i)=>{p.rotation.x=(i===0?-1:1)*swing;});player.position.y=moving?Math.abs(Math.sin(gait*2))*.035:0;player.userData.isMoving=false;const time=t*.001;if(riverSurface){riverSurface.position.y=.055+Math.sin(time*1.5)*.012;riverSurface.rotation.z=Math.sin(time*.4)*.002;}animatedRobots.forEach((r,i)=>{const m=r.userData.robotMotion;if(m){const a=Math.sin(time*3+m.phase)*.48;m.legs[0].rotation.x=a;m.legs[1].rotation.x=-a;m.arms[0].rotation.x=-a*.65;m.arms[1].rotation.x=a*.65;r.position.z=r.userData.baseZ+Math.sin(time*.55+m.phase)*1.1;}});if(metroTrain){metroTrain.position.z=-1.55+Math.sin(time*.65)*1.15;}if(flyingVehicle){flyingVehicle.position.x=Math.sin(time*.28)*3.5;flyingVehicle.position.y=3.6+Math.sin(time*1.1)*.22;flyingVehicle.position.z=-5+Math.cos(time*.28)*1.4;flyingVehicle.rotation.y=Math.sin(time*.28)*.12;flyingVehicle.traverse(o=>{if(o.userData.spin)o.rotation.y+=.18;});}let radius=10.5,cp=Math.cos(lookPitch),desired=new THREE.Vector3(player.position.x+Math.sin(lookYaw)*radius*cp,player.position.y+2.45+Math.sin(lookPitch)*radius,player.position.z+Math.cos(lookYaw)*radius*cp);camera.position.lerp(desired,.13);camera.lookAt(player.position.x,1.35,player.position.z);objects.forEach(o=>{if(o.userData.world&&o.children[0])o.children[0].rotation.z+=.003;});renderer.render(scene,camera);}
+hub();$('#welcome').style.display='flex';animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script></body></html>
