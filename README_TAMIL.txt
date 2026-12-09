@@ -87,3 +87,30 @@ The upgraded scenes use detailed procedural 3D geometry. They are educational vi
 IMPORTANT FOR DEPLOYMENT AFTER THIS UPDATE
 ------------------------------------------
 This ZIP contains updated source code. The already deployed Render website will not change until you rebuild the Docker image and push the updated image to Docker Hub, then redeploy the Render service.
+CHRONOSHIFT AR – DEPLOYMENT DETAILS
+
+Project Name: ChronoShift AR – Interactive Time Travel Through Augmented Reality
+
+GitHub Repository:
+https://github.com/yuvasree0730-web/ChronoShift-AR2.0
+
+Live Website (Render):
+https://chronoshift-ar-8vle.onrender.com/
+
+Deployment Platform: Render
+
+Containerization: Docker
+
+Backend: Java Spring Boot
+
+Frontend: HTML, CSS, JavaScript, Three.js
+
+Build Tool: Maven
+
+Project Environments:
+
+- Past – Chola, Pallava and Kallanai engineering heritage
+- Present – Chennai, Metro and Bridges
+- Future – Robotics, Green City and Smart Buildings
+
+Deployment Status: Successfully deployed on Render.
